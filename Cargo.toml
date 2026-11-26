@@ -14,7 +14,7 @@ path = "src/bin/setup_wizard.rs"
 
 [dependencies]
 # Screen capture, input & window focus (Windows + macOS)
-xcap = "0.0.14"
+xcap = "0.8.2"
 enigo = "0.2.1"
 rdev = "0.5.3"
 active-win-pos-rs = "0.9.0"
