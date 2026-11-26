@@ -1,0 +1,44 @@
+[package]
+name = "scr_driver_rs"
+version = "0.1.0"
+edition = "2021"
+default-run = "scr_driver_rs"
+
+[[bin]]
+name = "scr_driver_rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "setup_wizard"
+path = "src/bin/setup_wizard.rs"
+
+[dependencies]
+# Screen capture, input & window focus (Windows + macOS)
+xcap = "0.0.14"
+enigo = "0.2.1"
+rdev = "0.5.3"
+active-win-pos-rs = "0.9.0"
+
+# Pure-Rust computer vision & neural OCR (no external Tesseract/OpenCV C++ installs needed)
+image = "0.25.5"
+imageproc = "0.25.0"
+ocrs = "0.10.0"
+rten = "0.21.0"
+
+# 120 Hz GPU overlay & interactive ROI box editor
+eframe = "0.31.1"
+egui = "0.31.1"
+
+# Serialization, logging & utilities
+serde = { version = "1.0.217", features = ["derive"] }
+serde_json = "1.0.138"
+chrono = "0.4.39"
+anyhow = "1.0.95"
+thiserror = "2.0.11"
+directories = "6.0.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
