@@ -68,7 +68,9 @@ pub fn capture_monitor_image(monitor_index: usize) -> Option<(RgbaImage, i32, i3
     let idx = monitor_index.saturating_sub(1).min(monitors.len() - 1);
     let mon = &monitors[idx];
     let img = mon.capture_image().ok()?;
-    Some((img, mon.x(), mon.y()))
+    let mx = mon.x().unwrap_or(0);
+    let my = mon.y().unwrap_or(0);
+    Some((img, mx, my))
 }
 
 fn hsv_in_range(h: u8, s: u8, v: u8, lo: (u8, u8, u8), hi: (u8, u8, u8)) -> bool {
