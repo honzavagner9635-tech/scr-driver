@@ -1,4 +1,4 @@
-name: Build macOS Universal Binaries
+name: Build macOS Universal Binary
 
 on:
   workflow_dispatch:
@@ -14,21 +14,18 @@ jobs:
       - name: Add Apple Silicon & Intel Targets
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
-      - name: Build Both Binaries (Universal)
+      - name: Build Universal Mac App
         run: |
-          cargo build --release --target aarch64-apple-darwin
-          cargo build --release --target x86_64-apple-darwin
+          cargo build --release --bin scr_driver_rs --target aarch64-apple-darwin
+          cargo build --release --bin scr_driver_rs --target x86_64-apple-darwin
           mkdir -p dist
-          lipo -create -output dist/scr_driver-macos \
+          lipo -create -output dist/SCR-Driver-Mac \
             target/aarch64-apple-darwin/release/scr_driver_rs \
             target/x86_64-apple-darwin/release/scr_driver_rs
-          lipo -create -output dist/setup_wizard-macos \
-            target/aarch64-apple-darwin/release/setup_wizard \
-            target/x86_64-apple-darwin/release/setup_wizard
-          chmod +x dist/*
+          chmod +x dist/SCR-Driver-Mac
 
-      - name: Upload Mac Binaries
+      - name: Upload Mac Binary
         uses: actions/upload-artifact@v4
         with:
-          name: scr-driver-macos-universal
+          name: SCR-Driver-Mac-Universal
           path: dist/
