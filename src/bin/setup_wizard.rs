@@ -279,7 +279,14 @@ impl WizardApp {
             .unwrap_or_default()
             .iter()
             .enumerate()
-            .map(|(i, m)| format!("Monitor {} ({}x{})", i + 1, m.width(), m.height()))
+            .map(|(i, m)| {
+    format!(
+        "Monitor {} ({}x{})",
+        i + 1,
+        m.width().unwrap_or(0),
+        m.height().unwrap_or(0)
+    )
+})
             .collect();
 
         Self {
