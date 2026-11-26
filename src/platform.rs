@@ -33,13 +33,14 @@ pub fn get_roblox_client_rect_on_monitor(
 
     if let Ok(windows) = xcap::Window::all() {
         for win in windows {
-            if !win.is_minimized() && is_roblox_game_title(win.title()) {
-                let wx = win.x();
-                let wy = win.y();
-                let ww = win.width() as i32;
-                let wh = win.height() as i32;
+            let minimized = win.is_minimized().unwrap_or(false);
+            let title = win.title().unwrap_or_default();
+            if !minimized && is_roblox_game_title(&title) {
+                let wx = win.x().unwrap_or(0);
+                let wy = win.y().unwrap_or(0);
+                let ww = win.width().unwrap_or(mon_width) as i32;
+                let wh = win.height().unwrap_or(mon_height) as i32;
 
-                // Account for macOS/Windows title bar (~28px)
                 let title_offset = if cfg!(target_os = "macos") { 28 } else { 30 };
                 let vx0 = (wx - mon_left).max(0).min(mw - 10);
                 let vy0 = (wy + title_offset - mon_top).max(0).min(mh - 10);
@@ -71,9 +72,10 @@ pub fn focus_roblox_window() -> bool {
     {
         if let Ok(windows) = xcap::Window::all() {
             for win in windows {
-                if is_roblox_game_title(win.title()) {
-                    let cx = win.x() + (win.width() as i32 / 2);
-                    let cy = win.y() + 12; // Click title bar safely without hitting HUD
+                let title = win.title().unwrap_or_default();
+                if is_roblox_game_title(&title) {
+                    let cx = win.x().unwrap_or(0) + (win.width().unwrap_or(200) as i32 / 2);
+                    let cy = win.y().unwrap_or(0) + 12;
                     if let Ok(mut enigo) = Enigo::new(&Settings::default()) {
                         let _ = enigo.move_mouse(cx, cy, Coordinate::Abs);
                         let _ = enigo.button(Button::Left, Direction::Click);
@@ -126,6 +128,9 @@ struct InputState {
     held_since: HashMap<String, Instant>,
     cursor_pos: (i32, i32),
 }
+
+// Safe because InputState is strictly protected by a Mutex inside InputDriver.
+unsafe impl Send for InputState {}
 
 pub struct InputDriver {
     state: Mutex<InputState>,
@@ -214,7 +219,6 @@ impl InputDriver {
         let Some(ek) = string_to_enigo_key(&norm) else {
             return;
         };
-        // macOS Roblox requires >= 25ms hold so its 60Hz input loop catches the key state
         let min_ms = if cfg!(target_os = "macos") { 25 } else { 15 };
         let hold_ms = ((duration_sec * 1000.0).round() as u64).max(min_ms);
 
@@ -239,7 +243,6 @@ impl InputDriver {
                 let _ = st.enigo.move_mouse(nx, ny, Coordinate::Abs);
                 thread::sleep(step_sleep);
             }
-            // Relative micro-jiggle wakes Roblox GuiButton hover state on both macOS and Windows
             let _ = st.enigo.move_mouse(2, 1, Coordinate::Rel);
             thread::sleep(Duration::from_millis(25));
             let _ = st.enigo.move_mouse(-2, -1, Coordinate::Rel);
